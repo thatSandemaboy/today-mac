@@ -1,5 +1,5 @@
 {
-  "buildCommand": "",
+  "buildCommand": "node scripts/build-site.js",
   "outputDirectory": "docs",
   "installCommand": ""
 }

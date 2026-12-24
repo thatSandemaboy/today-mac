@@ -6,6 +6,12 @@
   <title>Today for Mac</title>
   <meta name="description" content="Plan the week. Focus the day. Finish with proof. Today is a keyboard-first task app for Mac built around This Week, Today, and Done.">
   <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Today for Mac">
+  <meta property="og:description" content="A keyboard-first task app for Mac built around This Week, Today, and Done. Try it in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://today.sandemalabs.com/assets/app-light.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,11 +22,12 @@
         <span class="brand-meta">for Mac</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
+        <a href="#demo">Live demo</a>
         <a href="#workflow">Workflow</a>
         <a href="#features">Features</a>
         <a href="#install">Install</a>
       </nav>
-      <a class="header-cta" href="https://github.com/thatSandemaboy/today-mac/releases">Download</a>
+      <a class="header-cta" href="https://github.com/thatSandemaboy/today-mac/releases/latest">Download</a>
     </header>
 
     <main id="top">
@@ -33,89 +40,36 @@
             from <strong>This Week</strong>, into <strong>Today</strong>, and finally into <strong>Done</strong>.
           </p>
           <div class="hero-actions">
-            <a class="button button-primary" href="https://github.com/thatSandemaboy/today-mac/releases">Download the DMG</a>
+            <a class="button button-primary" href="app/">Try it in your browser</a>
+            <a class="button button-secondary" href="https://github.com/thatSandemaboy/today-mac/releases/latest">Download for Mac</a>
             <a class="button button-secondary" href="https://github.com/thatSandemaboy/today-mac">View on GitHub</a>
           </div>
-          <p class="hero-note">macOS app. Plain markdown storage. Keyboard-first by default.</p>
+          <p class="hero-note">Free and open source. Your tasks stay in a plain markdown file you own.</p>
         </div>
 
-        <div class="hero-visual" aria-hidden="true">
+        <div class="hero-visual" id="demo">
           <div class="device-frame">
             <div class="device-toolbar">
-              <div class="traffic-lights">
+              <div class="traffic-lights" aria-hidden="true">
                 <span></span><span></span><span></span>
               </div>
-              <div class="device-title">Today</div>
+              <div class="device-title">Today, running live</div>
+              <a class="device-open" href="app/">Open full size</a>
             </div>
-
-            <div class="mock-app">
-              <div class="mock-toprail">
-                <div class="mock-brand">
-                  <span class="mock-brand-name">Today</span>
-                  <span class="mock-brand-meta">for Mac</span>
-                </div>
-                <div class="mock-focus">
-                  <span class="mock-focus-label">Monthly Focus</span>
-                  <div class="mock-pills">
-                    <span>Ship landing page</span>
-                    <span>Protect focus time</span>
-                    <span>Close loop daily</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mock-columns">
-                <section class="mock-section mock-section-today">
-                  <div class="mock-section-header">
-                    <span>Today</span>
-                    <span>4</span>
-                  </div>
-                  <div class="mock-card active">
-                    <span class="mock-check"></span>
-                    <div>
-                      <strong>Review homepage copy</strong>
-                      <small>North star lane</small>
-                    </div>
-                  </div>
-                  <div class="mock-card">
-                    <span class="mock-check"></span>
-                    <div>
-                      <strong>Ship release notes</strong>
-                      <small>Linked to Monthly Focus</small>
-                    </div>
-                  </div>
-                  <div class="mock-card">
-                    <span class="mock-check"></span>
-                    <div>
-                      <strong>25 minute focus block</strong>
-                      <small>Timer running</small>
-                    </div>
-                  </div>
-                </section>
-
-                <section class="mock-section">
-                  <div class="mock-section-header">
-                    <span>This Week</span>
-                    <span>6</span>
-                  </div>
-                  <div class="mock-line">Finalize product screenshots</div>
-                  <div class="mock-line">Polish download instructions</div>
-                  <div class="mock-line">Review carryover behavior</div>
-                  <div class="mock-line">Capture standup notes</div>
-                </section>
-
-                <section class="mock-section mock-section-done">
-                  <div class="mock-section-header">
-                    <span>Done</span>
-                    <span>3</span>
-                  </div>
-                  <div class="mock-line done">Fix task persistence</div>
-                  <div class="mock-line done">Refresh Mac UI</div>
-                  <div class="mock-line done">Push release candidate</div>
-                </section>
-              </div>
-            </div>
+            <!-- The real app, not a picture of it: the same file the Mac app loads. -->
+            <iframe class="live-app" src="app/?embed=1" title="Today, running live in your browser" loading="lazy"></iframe>
+            <a class="live-app-still" href="app/">
+              <picture>
+                <source srcset="assets/app-dark.png" media="(prefers-color-scheme: dark)">
+                <img src="assets/app-light.png" width="1200" height="800" alt="Today's window: three tasks planned for today with time estimates, this week's list under it, and monthly goals across the top.">
+              </picture>
+            </a>
           </div>
+          <p class="demo-hint">
+            This is the app itself. Click into it, then use
+            <kbd>J</kbd> <kbd>K</kbd> to move, <kbd>L</kbd> to send a task right,
+            <kbd>A</kbd> to add, <kbd>F</kbd> to focus and <kbd>?</kbd> for every shortcut.
+          </p>
         </div>
       </section>
 
@@ -132,42 +86,126 @@
           </article>
           <article>
             <h2>Done gives you proof, not clutter.</h2>
-            <p>Completed tasks stay visible long enough to feel progress, then quietly archive away.</p>
+            <p>Finished tasks stay in view for a week, then move to a dated log in <code>today-archive.md</code>. Nothing is deleted.</p>
           </article>
         </div>
       </section>
 
       <section class="feature-scene" id="features">
         <div class="section-kicker">Why It Feels Different</div>
-        <div class="feature-layout">
-          <div class="feature-copy">
-            <h2>Built for people who think in weeks, work in days, and ship in hours.</h2>
-            <p>
-              Today is deliberately narrow. It favors clear structure, strong shortcuts, and plain text files
-              over endless configuration and list sprawl.
-            </p>
-            <ul class="feature-list">
-              <li>Monthly goals stay pinned to the top as your north star.</li>
-              <li>Global ghost capture lets you catch work from anywhere on your Mac.</li>
-              <li>Focus mode turns one task into a full-screen working surface with a timer.</li>
-              <li>Tasks live in `today.md`, so your data stays readable and portable.</li>
-            </ul>
-          </div>
+        <div class="feature-intro">
+          <h2>Built for people who think in weeks, work in days, and ship in hours.</h2>
+          <p>
+            Today is deliberately narrow. It favors clear structure, strong shortcuts, and plain text files
+            over endless configuration and list sprawl.
+          </p>
+        </div>
 
-          <div class="feature-stack" aria-hidden="true">
-            <div class="feature-panel feature-panel-ghost">
-              <span class="panel-label">Ghost Capture</span>
-              <div class="ghost-bar">
-                <span class="ghost-dot"></span>
-                <span>Add to This Week...</span>
-                <span class="ghost-key">↵</span>
-              </div>
+        <div class="scene">
+          <div class="scene-copy">
+            <h3>Your tasks are a text file.</h3>
+            <p>
+              Everything lives in <code>today.md</code>, in a folder you choose: an Obsidian vault, iCloud Drive, anywhere.
+              Edit it in any editor and Today picks up the change. Front matter and sections of your own are left alone.
+            </p>
+            <p>
+              Finished work is not thrown away. After a week in Done it moves to <code>today-archive.md</code>, filed by day.
+            </p>
+          </div>
+          <div class="scene-visual">
+            <div class="file-card" role="img" aria-label="An example today.md file with sections for monthly goals, this week, today and done.">
+              <div class="file-name">today.md</div>
+<pre><b># Monthly Goals</b>
+- Ship version 2
+
+<b># This Week</b>
+- Review open pull requests 1h
+- Outline the next blog post 30m
+
+<b># Today</b>
+- Fix the login redirect bug 1h30m
+  &gt; Sign in from settings, land on home.
+  Goal: Ship version 2
+- Draft the release notes 45m
+
+<b># Done</b>
+- ~~Set up error monitoring~~ *2h ago*</pre>
             </div>
-            <div class="feature-panel feature-panel-focus">
-              <span class="panel-label">Focus Mode</span>
-              <div class="focus-timer">24:12</div>
-              <div class="focus-task">Review the launch page and ship the final copy.</div>
+          </div>
+        </div>
+
+        <div class="scene scene-flip">
+          <div class="scene-copy">
+            <h3>Know how full today is.</h3>
+            <p>
+              End a task with <code>2h</code> or <code>30m</code> and it becomes a time estimate. Each lane adds up
+              what you have planned, so you can see an overfull day before you start it.
+            </p>
+            <p>Monthly goals stay pinned across the top and count the tasks finished toward each one.</p>
+          </div>
+          <a class="scene-visual shot" href="app/">
+            <picture>
+              <source srcset="assets/estimates-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="assets/estimates-light.png" width="1480" height="480" loading="lazy" alt="The Today lane with three tasks, each tagged with a time estimate, and a total of 2h 30m planned.">
+            </picture>
+          </a>
+        </div>
+
+        <div class="scene">
+          <div class="scene-copy">
+            <h3>Every move is a key.</h3>
+            <p>
+              Move through tasks, send them between lanes, edit, snooze and search without touching the mouse.
+              The keys follow Vim where it makes sense, and <kbd>?</kbd> lists all of them.
+            </p>
+          </div>
+          <div class="scene-visual">
+            <div class="key-card">
+              <div class="key-row"><span class="key-keys"><kbd>J</kbd><kbd>K</kbd></span><span>Move between tasks</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>L</kbd></span><span>Send right: Week, Today, Done</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>H</kbd></span><span>Send back left</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>A</kbd></span><span>Add a task</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>Enter</kbd></span><span>Edit</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>Tab</kbd></span><span>Notes, goal and links</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>Space</kbd></span><span>Start a 25 minute timer</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>F</kbd></span><span>Focus mode</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>S</kbd></span><span>Snooze until tomorrow</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>/</kbd></span><span>Search</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>U</kbd></span><span>Undo</span></div>
+              <div class="key-row"><span class="key-keys"><kbd>?</kbd></span><span>Every shortcut</span></div>
             </div>
+          </div>
+        </div>
+
+        <div class="scene scene-flip">
+          <div class="scene-copy">
+            <h3>One task, the whole window.</h3>
+            <p>
+              Focus mode clears everything but the task in front of you and starts a 25 minute timer.
+              It keeps time while the window is hidden and tells you when the session ends.
+            </p>
+          </div>
+          <a class="scene-visual shot" href="app/">
+            <picture>
+              <source srcset="assets/focus-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="assets/focus-light.png" width="1360" height="1100" loading="lazy" alt="Focus mode: one task and its notes above a 25 minute countdown.">
+            </picture>
+          </a>
+        </div>
+
+        <div class="scene">
+          <div class="scene-copy">
+            <h3>Catch it without leaving what you are doing.</h3>
+            <p>
+              Press <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>N</kbd> in any app and a small bar appears. Type the task, press Enter,
+              and it is in This Week. Only in the Mac app.
+            </p>
+          </div>
+          <div class="scene-visual capture">
+            <picture>
+              <source srcset="assets/capture-dark.png" media="(prefers-color-scheme: dark)">
+              <img src="assets/capture-light.png" width="1000" height="120" loading="lazy" alt="The capture bar: a single line reading Email the venue about Friday, with Enter to add and Esc to cancel.">
+            </picture>
           </div>
         </div>
       </section>
@@ -182,7 +220,7 @@
               <strong>Today.app</strong> into Applications, and open it from there.
             </p>
             <div class="install-actions">
-              <a class="button button-primary" href="https://github.com/thatSandemaboy/today-mac/releases">Open Releases</a>
+              <a class="button button-primary" href="https://github.com/thatSandemaboy/today-mac/releases/latest">Open Releases</a>
               <a class="button button-secondary" href="https://github.com/thatSandemaboy/today-mac#readme">Read install guide</a>
             </div>
           </div>
@@ -191,7 +229,7 @@
             <li>Download the latest <strong>Today-*.dmg</strong> from Releases.</li>
             <li>Open the DMG and drag <strong>Today.app</strong> into Applications.</li>
             <li>Launch it from Applications.</li>
-            <li>If macOS blocks the first open, right-click the app and choose <strong>Open</strong>.</li>
+            <li>If macOS blocks the first open, right-click the app and choose <strong>Open</strong>. The app is not signed with an Apple developer certificate.</li>
           </ol>
         </div>
       </section>
@@ -199,14 +237,21 @@
       <section class="final-cta">
         <p class="final-kicker">One page. Three lanes. A clearer day.</p>
         <h2>Download Today for Mac.</h2>
-        <a class="button button-primary" href="https://github.com/thatSandemaboy/today-mac/releases">Get the latest release</a>
+        <div class="final-actions">
+          <a class="button button-primary" href="https://github.com/thatSandemaboy/today-mac/releases/latest">Get the latest release</a>
+          <a class="button button-secondary" href="app/">Or try it here first</a>
+        </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <span>Today for Mac</span>
-      <a href="https://github.com/thatSandemaboy/today-mac">GitHub</a>
-      <a href="https://github.com/thatSandemaboy/today-mac/releases">Releases</a>
+      <span>Today for Mac. Free and open source, MIT licensed.</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="app/">Live demo</a>
+        <a href="https://github.com/thatSandemaboy/today-mac">GitHub</a>
+        <a href="https://github.com/thatSandemaboy/today-mac/releases">Releases</a>
+        <a href="https://www.thisisabavelim.com">Made by Anthony Abavelim</a>
+      </nav>
     </footer>
   </div>
 </body>

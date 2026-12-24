@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
+const TodayCore = require('./lib/today-core.js');
 
 function hashContent(content) {
   return crypto.createHash('sha256').update(content, 'utf8').digest('hex');
@@ -47,7 +48,7 @@ function loadSettings() {
     try {
       settings = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
     } catch (e) {
-      settings = { tasksFilePath: null, setupComplete: false };
+      settings = { tasksFilePath: null, setupComplete: false, openAtLogin: true };
     }
   }
   // Check if setup is needed
@@ -156,11 +157,14 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
-      contextIsolation: true
+      contextIsolation: true,
+      // The window is usually hidden while a focus timer runs. Keep its
+      // timers on time so the session ends when it says it will.
+      backgroundThrottling: false
     }
   });
 
-  mainWindow.loadFile('index.html');
+  mainWindow.loadFile(path.join(__dirname, 'index.html'));
 
   // Hide-on-close instead of quit. Keeps global shortcuts (Cmd+Shift+Space,
   // Cmd+Opt+N) alive and matches the convention used by Things, Notion, Linear.
@@ -175,7 +179,7 @@ function createWindow() {
   // Send initial file content when ready
   mainWindow.webContents.on('did-finish-load', () => {
     if (needsSetup) {
-      mainWindow.webContents.send('initial-load', { needsSetup: true });
+      mainWindow.webContents.send('initial-load', { needsSetup: true, defaultFolder: SETTINGS_DIR });
     } else {
       const content = readTasksFile();
       mainWindow.webContents.send('initial-load', {
@@ -240,7 +244,7 @@ function createGhostWindow() {
     }
   });
 
-  ghostWindow.loadFile('ghost.html');
+  ghostWindow.loadFile(path.join(__dirname, 'ghost.html'));
 
   ghostWindow.on('blur', () => {
     if (ghostWindow) {
@@ -261,6 +265,31 @@ ipcMain.on('save-tasks', (event, content) => {
 // Handle read request from renderer
 ipcMain.handle('read-tasks', () => {
   return readTasksFile();
+});
+
+// Finished work that leaves the board goes into today-archive.md, beside
+// today.md, as a plain log by day. The renderer only removes a task from Done
+// after this reports success.
+function getArchiveFile() {
+  return path.join(path.dirname(getTasksFile()), 'today-archive.md');
+}
+
+ipcMain.handle('append-archive', (event, payload) => {
+  try {
+    const tasks = (payload && payload.tasks) || [];
+    if (tasks.length === 0) return { ok: true, count: 0 };
+    const archivePath = getArchiveFile();
+    const existing = fs.existsSync(archivePath) ? fs.readFileSync(archivePath, 'utf8') : '';
+    const next = TodayCore.appendToArchive(existing, tasks, { goals: (payload && payload.goals) || [] });
+    // Write beside the file and swap it in, so a crash mid-write can't leave
+    // half an archive.
+    const tmpPath = archivePath + '.tmp';
+    fs.writeFileSync(tmpPath, next, 'utf8');
+    fs.renameSync(tmpPath, archivePath);
+    return { ok: true, count: tasks.length, path: archivePath };
+  } catch (e) {
+    return { error: e.message };
+  }
 });
 
 // Handle ghost capture submission
@@ -338,6 +367,16 @@ ipcMain.handle('change-tasks-file', async () => {
     }
     if (!fs.existsSync(newFolder)) fs.mkdirSync(newFolder, { recursive: true });
     fs.renameSync(oldPath, newPath);
+    // Bring the archive along if there is one and nothing is in its way.
+    const oldArchive = path.join(path.dirname(oldPath), 'today-archive.md');
+    const newArchive = path.join(newFolder, 'today-archive.md');
+    if (fs.existsSync(oldArchive) && !fs.existsSync(newArchive)) {
+      try {
+        fs.renameSync(oldArchive, newArchive);
+      } catch (e) {
+        // Different volume or no permission: the archive stays where it was.
+      }
+    }
   }
 
   settings.tasksFilePath = newPath;
@@ -410,6 +449,9 @@ function buildMenu() {
 
 app.whenReady().then(() => {
   buildMenu();
+  // Read settings before using them: without this the saved "open at login"
+  // choice was ignored and the default (on) was re-applied at every launch.
+  loadSettings();
   // Apply the persisted login-at-startup preference. Default is on.
   app.setLoginItemSettings({
     openAtLogin: settings.openAtLogin !== false,
