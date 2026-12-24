@@ -869,8 +869,12 @@
     }
 
     .toast kbd {
-      background: var(--bg-tertiary);
-      border: 1px solid var(--border);
+      /* The toast is inverted (light on dark in light mode), so the keys take
+         their colour from it instead of from the page. */
+      background: transparent;
+      color: inherit;
+      border: 1px solid currentColor;
+      opacity: 0.85;
       border-radius: 4px;
       padding: 1px 5px;
       font-size: 10px;
@@ -2024,7 +2028,128 @@
       background: var(--bg-tertiary);
     }
 
+    .section-estimate:not(:empty) + span:not(:empty)::before {
+      content: '·';
+      margin: 0 8px;
+      opacity: 0.6;
+    }
+
+    .section-estimate {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .task-estimate {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+
+    .shortcut-note {
+      margin-top: 14px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .shortcut-note:empty {
+      display: none;
+    }
+
+    #shortcutsModal .modal {
+      width: 540px;
+    }
+
+    #shortcutsModal .modal-body {
+      max-height: min(60vh, 520px);
+    }
+
+    #shortcutsModal .shortcut-grid {
+      gap: 9px 18px;
+    }
+
+    /* An overlay has to be focusable the moment it opens. With visibility in
+       the fade, the search field was still hidden when it was given focus,
+       so typing after pressing / went nowhere. */
+    .search-overlay,
+    .modal-overlay {
+      transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    .search-overlay.visible,
+    .modal-overlay.visible {
+      transition-delay: 0s;
+    }
+
+    /* Browser demo */
+    .is-web .toast {
+      bottom: 64px;
+    }
+
+    .demo-chip {
+      display: none;
+    }
+
+    .is-web .app {
+      padding-top: 6px;
+    }
+
+    .is-web .demo-chip {
+      position: fixed;
+      left: 16px;
+      bottom: 12px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 6px 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+    }
+
+    .is-embedded .demo-chip {
+      display: none;
+    }
+
+    .demo-chip-label {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .demo-chip button,
+    .demo-chip a {
+      font: inherit;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 10px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .demo-chip a {
+      background: var(--accent);
+      color: var(--accent-foreground);
+      border-color: var(--accent);
+    }
+
     @media (max-width: 720px) {
+      .demo-chip-note {
+        display: none;
+      }
+
       .monthly-goals {
         padding: 16px 18px 12px;
       }
@@ -2117,7 +2242,7 @@
           <span class="section-title">Today</span>
           <span class="section-count" id="todayCount">0</span>
           <span class="section-key">1</span>
-          <span class="section-date" id="todayDate"></span>
+          <span class="section-date"><span class="section-estimate" id="todayEstimate"></span><span id="todayDate"></span></span>
         </div>
         <div class="tasks" id="todayTasks"></div>
         <div class="add-task">
@@ -2134,6 +2259,7 @@
           <span class="section-title">This Week</span>
           <span class="section-count" id="weekCount">0</span>
           <span class="section-key">2</span>
+          <span class="section-date"><span class="section-estimate" id="weekEstimate"></span></span>
         </div>
         <div class="tasks" id="weekTasks"></div>
         <div class="add-task">
@@ -2201,6 +2327,14 @@
     </div>
 
     <div class="toast" id="toast"></div>
+
+    <!-- Shown only when the app runs in a browser, as the demo on the website -->
+    <div class="demo-chip" id="demoChip">
+      <span class="demo-chip-label">Live demo</span>
+      <span class="demo-chip-note">Saved in this browser only</span>
+      <button type="button" onclick="resetDemo()">Reset</button>
+      <a href="https://github.com/thatSandemaboy/today-mac/releases/latest" target="_blank" rel="noopener">Get the Mac app</a>
+    </div>
   </div>
 
   <!-- Search Overlay -->
@@ -2266,11 +2400,20 @@
       </div>
       <div class="modal-body">
         <div class="shortcut-grid">
-          <div class="shortcut-label">Navigate tasks</div>
+          <div class="shortcut-label">Move between tasks</div>
           <div class="shortcut-keys"><kbd>J</kbd><kbd>K</kbd></div>
 
-          <div class="shortcut-label">Promote / Demote</div>
-          <div class="shortcut-keys"><kbd>H</kbd><kbd>L</kbd></div>
+          <div class="shortcut-label">Move task right: Week → Today → Done</div>
+          <div class="shortcut-keys"><kbd>L</kbd></div>
+
+          <div class="shortcut-label">Move task left: Done → Today → Week → Someday</div>
+          <div class="shortcut-keys"><kbd>H</kbd></div>
+
+          <div class="shortcut-label">Reorder task</div>
+          <div class="shortcut-keys"><kbd>⇧J</kbd><kbd>⇧K</kbd></div>
+
+          <div class="shortcut-label">Jump to Today, Week, Done, Someday</div>
+          <div class="shortcut-keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></div>
 
           <div class="shortcut-label">Add task</div>
           <div class="shortcut-keys"><kbd>A</kbd></div>
@@ -2278,30 +2421,53 @@
           <div class="shortcut-label">Edit task</div>
           <div class="shortcut-keys"><kbd>Enter</kbd></div>
 
-          <div class="shortcut-label">Start / Stop timer</div>
+          <div class="shortcut-label">Notes, goal and links</div>
+          <div class="shortcut-keys"><kbd>Tab</kbd></div>
+
+          <div class="shortcut-label">Delete task</div>
+          <div class="shortcut-keys"><kbd>⌫</kbd></div>
+
+          <div class="shortcut-label">Undo</div>
+          <div class="shortcut-keys"><kbd>U</kbd></div>
+
+          <div class="shortcut-label">Start / stop 25 minute timer</div>
           <div class="shortcut-keys"><kbd>Space</kbd></div>
 
-          <div class="shortcut-label">Jump to section</div>
-          <div class="shortcut-keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></div>
+          <div class="shortcut-label">Focus mode</div>
+          <div class="shortcut-keys"><kbd>F</kbd><kbd>⌘.</kbd></div>
 
-          <div class="shortcut-label">Snooze (Today)</div>
+          <div class="shortcut-label">Snooze until tomorrow (Today)</div>
           <div class="shortcut-keys"><kbd>S</kbd></div>
 
           <div class="shortcut-label">Search</div>
           <div class="shortcut-keys"><kbd>/</kbd></div>
 
-          <div class="shortcut-label">Link mode</div>
+          <div class="shortcut-label">Link related tasks</div>
           <div class="shortcut-keys"><kbd>⌘M</kbd></div>
 
-          <div class="shortcut-label">Focus mode</div>
-          <div class="shortcut-keys"><kbd>⌘.</kbd></div>
+          <div class="shortcut-label">Add a monthly goal</div>
+          <div class="shortcut-keys"><kbd>⌘⇧M</kbd></div>
 
-          <div class="shortcut-label">Quick add week</div>
-          <div class="shortcut-keys"><kbd>⌘N</kbd></div>
+          <div class="shortcut-label">New task in This Week / Today</div>
+          <div class="shortcut-keys"><kbd>⌘N</kbd><kbd>⌘T</kbd></div>
 
-          <div class="shortcut-label">Open file</div>
+          <div class="shortcut-label">Weekly review</div>
+          <div class="shortcut-keys"><kbd>⌘R</kbd></div>
+
+          <div class="shortcut-label">Copy standup report</div>
+          <div class="shortcut-keys"><kbd>⌘⇧C</kbd></div>
+
+          <div class="shortcut-label">Open today.md in your editor</div>
           <div class="shortcut-keys"><kbd>⌘E</kbd></div>
+
+          <div class="shortcut-label">Settings</div>
+          <div class="shortcut-keys"><kbd>⌘,</kbd></div>
+
+          <div class="shortcut-label">Capture from any app</div>
+          <div class="shortcut-keys"><kbd>⌥⌘N</kbd></div>
+
         </div>
+        <div class="shortcut-note" id="shortcutNote"></div>
       </div>
       <div class="modal-footer">
         <button class="modal-btn modal-btn-secondary" onclick="closeShortcuts()">Close</button>
@@ -2350,6 +2516,7 @@
     </div>
   </div>
 
+  <script src="lib/today-core.js"></script>
   <script>
     // State
     let state = {
@@ -2360,6 +2527,9 @@
         someday: []
       },
       monthlyGoals: [],
+      // Parts of today.md the app doesn't own; written back untouched.
+      preamble: '',
+      extra: '',
       focusedColumn: 'week',
       selectedTaskIndex: -1,
       editingMonthly: false,
@@ -2369,12 +2539,20 @@
       lastVisitDate: null,
       activeTimerTaskId: null,
       timerSeconds: 0,
+      timerEndsAt: null,
       soundEnabled: true,
       linkMode: false,
       linkSourceTaskId: null
     };
 
     const appBridge = window.todayAPI || null;
+    // No bridge means the page is open in a browser: the live demo on the
+    // website. It runs the same code and keeps its board in localStorage.
+    const isWebDemo = !appBridge;
+    const isEmbedded = isWebDemo && new URLSearchParams(location.search).has('embed');
+    if (isWebDemo) document.documentElement.classList.add('is-web');
+    if (isEmbedded) document.documentElement.classList.add('is-embedded');
+    const FOCUS_SECONDS = 25 * 60;
 
     // Timer interval
     let timerInterval = null;
@@ -2513,33 +2691,11 @@
     // File path (set by main process)
     let tasksFilePath = '';
 
-    function parseTimestamp(value) {
-      if (!value) return null;
-      const timestamp = Date.parse(value);
-      return Number.isFinite(timestamp) ? timestamp : null;
-    }
-
-    function serializeTimestamp(timestamp) {
-      return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null;
-    }
-
-    function createTask(overrides = {}) {
-      const hasCreatedAt = Object.prototype.hasOwnProperty.call(overrides, 'createdAt');
-      const hasCompletedAt = Object.prototype.hasOwnProperty.call(overrides, 'completedAt');
-
-      return {
-        id: overrides.id || generateId(),
-        text: overrides.text || '',
-        createdAt: hasCreatedAt ? overrides.createdAt : Date.now(),
-        notes: overrides.notes || '',
-        goalId: overrides.goalId ?? null,
-        links: overrides.links ? [...overrides.links] : [],
-        editing: overrides.editing || false,
-        _justCreated: overrides._justCreated || false,
-        snoozedUntil: overrides.snoozedUntil ?? null,
-        completedAt: hasCompletedAt ? overrides.completedAt : null
-      };
-    }
+    // The file format lives in lib/today-core.js so it can be tested.
+    const {
+      parseTimestamp, serializeTimestamp, createTask, parseMarkdown,
+      sanitizeLine, generateId, formatRelativeTime
+    } = TodayCore;
 
     function stampTasksAsCurrentDay(tasks) {
       const now = Date.now();
@@ -2548,229 +2704,8 @@
       });
     }
 
-    // Parse markdown to state
-    function parseMarkdown(content) {
-      const lines = content.split('\n');
-      const newState = {
-        monthlyGoals: [],
-        tasks: { week: [], today: [], done: [], someday: [] }
-      };
-
-      let currentSection = null;
-      let currentTask = null;
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const trimmed = line.trim();
-
-        // Section headers
-        if (trimmed === '# Monthly Goals') {
-          currentSection = 'goals';
-          currentTask = null;
-          continue;
-        } else if (trimmed === '# This Week') {
-          currentSection = 'week';
-          currentTask = null;
-          continue;
-        } else if (trimmed === '# Today') {
-          currentSection = 'today';
-          currentTask = null;
-          continue;
-        } else if (trimmed === '# Done') {
-          currentSection = 'done';
-          currentTask = null;
-          continue;
-        } else if (trimmed === '# Maybe Someday') {
-          currentSection = 'someday';
-          currentTask = null;
-          continue;
-        }
-
-        // Skip empty lines
-        if (!trimmed) continue;
-
-        // Goals (simple list)
-        if (currentSection === 'goals' && trimmed.startsWith('- ')) {
-          const text = trimmed.slice(2).trim();
-          if (text) {
-            newState.monthlyGoals.push({
-              id: generateId(),
-              text: text
-            });
-          }
-          continue;
-        }
-
-        // Tasks
-        if (['week', 'today', 'done', 'someday'].includes(currentSection)) {
-          // Task line: - text or - ~~text~~ *time*
-          if (trimmed.startsWith('- ')) {
-            let text = trimmed.slice(2).trim();
-            let completedAt = null;
-
-            // Parse done items: ~~text~~ *time ago*
-            if (currentSection === 'done') {
-              const strikeMatch = text.match(/^~~(.+?)~~\s*\*(.+?)\*$/);
-              if (strikeMatch) {
-                text = strikeMatch[1];
-                const timeStr = strikeMatch[2];
-                completedAt = parseRelativeTime(timeStr);
-              } else {
-                // Just strikethrough without time
-                const simpleStrike = text.match(/^~~(.+?)~~$/);
-                if (simpleStrike) {
-                  text = simpleStrike[1];
-                }
-              }
-            }
-
-            currentTask = createTask({
-              text: text,
-              createdAt: null,
-              completedAt: completedAt
-            });
-
-            newState.tasks[currentSection].push(currentTask);
-            continue;
-          }
-
-          // Indented lines are metadata
-          if (currentTask && line.startsWith('  ')) {
-            const metaLine = trimmed;
-
-            // Notes
-            if (metaLine.startsWith('> ')) {
-              currentTask.notes = metaLine.slice(2);
-            }
-            // Goal tag
-            else if (metaLine.startsWith('Goal: ')) {
-              const goalName = metaLine.slice(6);
-              const goal = newState.monthlyGoals.find(g => g.text === goalName);
-              if (goal) {
-                currentTask.goalId = goal.id;
-              }
-            }
-            // Snoozed
-            else if (metaLine.startsWith('Snoozed: ')) {
-              const snoozeDate = metaLine.slice(9);
-              currentTask.snoozedUntil = parseTimestamp(snoozeDate);
-            }
-            // Related links
-            else if (metaLine.startsWith('Related: ')) {
-              const linkIds = metaLine.slice(9).split(',').map(s => s.trim()).filter(Boolean);
-              currentTask.links = linkIds;
-            }
-            else if (metaLine.startsWith('ID: ')) {
-              currentTask.id = metaLine.slice(4).trim() || currentTask.id;
-            }
-            else if (metaLine.startsWith('Created: ')) {
-              currentTask.createdAt = parseTimestamp(metaLine.slice(9));
-            }
-            else if (metaLine.startsWith('Completed: ')) {
-              currentTask.completedAt = parseTimestamp(metaLine.slice(11));
-            }
-          }
-        }
-      }
-
-      return newState;
-    }
-
-    // Parse relative time string back to timestamp (approximate)
-    function parseRelativeTime(timeStr) {
-      const now = Date.now();
-      if (timeStr === 'just now') return now;
-
-      const match = timeStr.match(/^(\d+)([mhdw])\s*ago$/);
-      if (match) {
-        const num = parseInt(match[1]);
-        const unit = match[2];
-        const multipliers = { m: 60000, h: 3600000, d: 86400000, w: 604800000 };
-        return now - (num * (multipliers[unit] || 0));
-      }
-
-      if (timeStr === 'yesterday') return now - 86400000;
-
-      return now - 86400000; // Default to 1 day ago
-    }
-
-    // Collapse newlines/tabs to single spaces so a stray paste in task text or
-    // notes can't split one task into many on the next parse.
-    function sanitizeLine(str) {
-      return String(str ?? '').replace(/[\r\n\t]+/g, ' ').trim();
-    }
-
-    // Convert state to markdown
     function stateToMarkdown() {
-      let md = '';
-
-      // Monthly Goals
-      md += '# Monthly Goals\n';
-      state.monthlyGoals.forEach(goal => {
-        md += `- ${sanitizeLine(goal.text)}\n`;
-      });
-      md += '\n';
-
-      // This Week
-      md += '# This Week\n';
-      state.tasks.week.forEach(task => {
-        md += `- ${sanitizeLine(task.text)}\n`;
-        md += `  ID: ${task.id}\n`;
-        if (task.createdAt) md += `  Created: ${serializeTimestamp(task.createdAt)}\n`;
-        if (task.notes) md += `  > ${sanitizeLine(task.notes)}\n`;
-        if (task.goalId) {
-          const goal = state.monthlyGoals.find(g => g.id === task.goalId);
-          if (goal) md += `  Goal: ${sanitizeLine(goal.text)}\n`;
-        }
-        if (task.snoozedUntil) md += `  Snoozed: ${new Date(task.snoozedUntil).toISOString()}\n`;
-        if (task.links && task.links.length > 0) md += `  Related: ${task.links.join(', ')}\n`;
-      });
-      md += '\n';
-
-      // Today
-      md += '# Today\n';
-      state.tasks.today.forEach(task => {
-        md += `- ${sanitizeLine(task.text)}\n`;
-        md += `  ID: ${task.id}\n`;
-        if (task.createdAt) md += `  Created: ${serializeTimestamp(task.createdAt)}\n`;
-        if (task.notes) md += `  > ${sanitizeLine(task.notes)}\n`;
-        if (task.goalId) {
-          const goal = state.monthlyGoals.find(g => g.id === task.goalId);
-          if (goal) md += `  Goal: ${sanitizeLine(goal.text)}\n`;
-        }
-        if (task.snoozedUntil) md += `  Snoozed: ${new Date(task.snoozedUntil).toISOString()}\n`;
-        if (task.links && task.links.length > 0) md += `  Related: ${task.links.join(', ')}\n`;
-      });
-      md += '\n';
-
-      // Done
-      md += '# Done\n';
-      state.tasks.done.forEach(task => {
-        const timeStr = task.completedAt ? formatRelativeTime(task.completedAt) : '';
-        md += `- ~~${sanitizeLine(task.text)}~~${timeStr ? ` *${timeStr}*` : ''}\n`;
-        md += `  ID: ${task.id}\n`;
-        if (task.createdAt) md += `  Created: ${serializeTimestamp(task.createdAt)}\n`;
-        if (task.completedAt) md += `  Completed: ${serializeTimestamp(task.completedAt)}\n`;
-        if (task.notes) md += `  > ${sanitizeLine(task.notes)}\n`;
-        if (task.links && task.links.length > 0) md += `  Related: ${task.links.join(', ')}\n`;
-      });
-      md += '\n';
-
-      // Maybe Someday
-      md += '# Maybe Someday\n';
-      state.tasks.someday.forEach(task => {
-        md += `- ${sanitizeLine(task.text)}\n`;
-        md += `  ID: ${task.id}\n`;
-        if (task.createdAt) md += `  Created: ${serializeTimestamp(task.createdAt)}\n`;
-        if (task.notes) md += `  > ${sanitizeLine(task.notes)}\n`;
-        if (task.goalId) {
-          const goal = state.monthlyGoals.find(g => g.id === task.goalId);
-          if (goal) md += `  Goal: ${sanitizeLine(goal.text)}\n`;
-        }
-        if (task.links && task.links.length > 0) md += `  Related: ${task.links.join(', ')}\n`;
-      });
-
-      return md;
+      return TodayCore.stateToMarkdown(state);
     }
 
     // Load state from markdown content
@@ -2778,6 +2713,8 @@
       const parsed = parseMarkdown(content);
       state.monthlyGoals = parsed.monthlyGoals;
       state.tasks = parsed.tasks;
+      state.preamble = parsed.preamble;
+      state.extra = parsed.extra;
     }
 
     // The exact markdown we last handed to main.js. We compare against this
@@ -2795,47 +2732,107 @@
         appBridge.saveTasks(content);
       }
       // Also keep localStorage as backup
-      localStorage.setItem('todayApp', JSON.stringify({
-        tasks: state.tasks,
-        monthlyGoals: state.monthlyGoals,
-        lastVisitDate: state.lastVisitDate
-      }));
+      try {
+        localStorage.setItem('todayApp', JSON.stringify({
+          tasks: state.tasks,
+          monthlyGoals: state.monthlyGoals,
+          lastVisitDate: state.lastVisitDate
+        }));
+      } catch (e) {
+        // Storage can be full or blocked (private windows). The file is the
+        // real copy in the app, so this is safe to skip.
+      }
     }
 
     // Load state (called on startup, will be overwritten by file)
     function loadState() {
       // Try localStorage first as fallback
-      const saved = localStorage.getItem('todayApp');
+      let saved = null;
+      try {
+        saved = localStorage.getItem('todayApp');
+      } catch (e) {}
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
           state = { ...state, ...parsed };
+          return;
         } catch (e) {
           console.error('Failed to load state:', e);
         }
       }
+      if (isWebDemo) seedDemoBoard();
     }
 
-    // Generate unique ID
-    function generateId() {
-      return Date.now().toString(36) + Math.random().toString(36).substr(2);
-    }
-
-    // Format relative time
-    function formatRelativeTime(timestamp) {
-      if (!timestamp) return '';
+    // The board a visitor to the website starts with. It is written as a
+    // today.md file and read by the same parser the app uses.
+    function seedDemoBoard() {
       const now = Date.now();
-      const diff = now - timestamp;
-      const minutes = Math.floor(diff / 60000);
-      const hours = Math.floor(diff / 3600000);
-      const days = Math.floor(diff / 86400000);
+      const iso = (msAgo) => new Date(now - msAgo).toISOString();
+      const hour = 3600000;
+      loadFromMarkdown(`# Monthly Goals
+- Ship version 2
+- Write every week
+- Run three times a week
 
-      if (minutes < 1) return 'just now';
-      if (minutes < 60) return `${minutes}m ago`;
-      if (hours < 24) return `${hours}h ago`;
-      if (days === 1) return 'yesterday';
-      if (days < 7) return `${days}d ago`;
-      return `${Math.floor(days / 7)}w ago`;
+# This Week
+- Review open pull requests 1h
+  Created: ${iso(26 * hour)}
+- Outline the next blog post 30m
+  Created: ${iso(30 * hour)}
+  Goal: Write every week
+- Book flights for the offsite
+  Created: ${iso(50 * hour)}
+- Long run on Saturday 1h
+  Created: ${iso(50 * hour)}
+  Goal: Run three times a week
+
+# Today
+- Fix the login redirect bug 1h30m
+  Created: ${iso(2 * hour)}
+  > Sign in from the settings page and you land on the home page instead.
+  Goal: Ship version 2
+- Draft the release notes 45m
+  Created: ${iso(2 * hour)}
+  Goal: Ship version 2
+- Reply about the pricing page 15m
+  Created: ${iso(1 * hour)}
+
+# Done
+- ~~Set up error monitoring~~
+  Created: ${iso(28 * hour)}
+  Completed: ${iso(1.5 * hour)}
+  Goal: Ship version 2
+- ~~Morning standup~~
+  Created: ${iso(4 * hour)}
+  Completed: ${iso(3.5 * hour)}
+- ~~Easy 5k~~
+  Created: ${iso(40 * hour)}
+  Completed: ${iso(25 * hour)}
+  Goal: Run three times a week
+
+# Maybe Someday
+- Learn Rust
+- Rebuild the personal site
+`);
+      state.focusedColumn = 'today';
+      state.selectedTaskIndex = 0;
+      state.lastVisitDate = new Date().toDateString();
+    }
+
+    function resetDemo() {
+      try {
+        localStorage.removeItem('todayApp');
+        localStorage.removeItem('todayArchive');
+      } catch (e) {}
+      if (state.activeTimerTaskId) stopTimer();
+      undoStack = [];
+      state.selectedGoalId = null;
+      state.expandedTaskId = null;
+      state.focusMode = false;
+      seedDemoBoard();
+      saveState();
+      renderAll();
+      showToast('Demo reset');
     }
 
     // Show toast notification
@@ -2856,6 +2853,13 @@
     // Section display order (top to bottom in UI)
     const SECTION_ORDER = ['today', 'week', 'done'];
 
+    // Maybe Someday joins keyboard navigation only while it is open.
+    function navigableSections() {
+      const someday = document.querySelector('.section[data-section="someday"]');
+      const open = someday && someday.dataset.collapsed !== 'true';
+      return open ? [...SECTION_ORDER, 'someday'] : SECTION_ORDER;
+    }
+
     function getSelectedTask() {
       const col = state.focusedColumn;
       if (!col) return null;
@@ -2872,10 +2876,11 @@
         return true;
       }
       // Jump to next section
-      const idx = SECTION_ORDER.indexOf(col);
-      for (let i = idx + 1; i < SECTION_ORDER.length; i++) {
-        if (state.tasks[SECTION_ORDER[i]].length > 0) {
-          state.focusedColumn = SECTION_ORDER[i];
+      const order = navigableSections();
+      const idx = order.indexOf(col);
+      for (let i = idx + 1; i < order.length; i++) {
+        if (state.tasks[order[i]].length > 0) {
+          state.focusedColumn = order[i];
           state.selectedTaskIndex = 0;
           return true;
         }
@@ -2891,11 +2896,12 @@
         return true;
       }
       // Jump to previous section
-      const idx = SECTION_ORDER.indexOf(col);
+      const order = navigableSections();
+      const idx = order.indexOf(col);
       for (let i = idx - 1; i >= 0; i--) {
-        if (state.tasks[SECTION_ORDER[i]].length > 0) {
-          state.focusedColumn = SECTION_ORDER[i];
-          state.selectedTaskIndex = state.tasks[SECTION_ORDER[i]].length - 1;
+        if (state.tasks[order[i]].length > 0) {
+          state.focusedColumn = order[i];
+          state.selectedTaskIndex = state.tasks[order[i]].length - 1;
           return true;
         }
       }
@@ -3188,6 +3194,10 @@
           input.value = task.text;
           input.rows = 1;
           let isTabbing = false;
+          // Set once a key has dealt with this edit. Re-rendering removes the
+          // field, which fires blur; without this the blur handler ran the
+          // "empty task" clean-up a second time and deleted the next task.
+          let settled = false;
           input.onkeydown = (e) => {
             if (e.key === 'Tab' && !e.shiftKey) {
               e.preventDefault();
@@ -3205,6 +3215,7 @@
               e.preventDefault();
               // Save current task and create a new one on the next line
               const newText = input.value.trim();
+              settled = true;
               task.text = newText;
               task.editing = false;
               if (!newText) {
@@ -3221,6 +3232,7 @@
             } else if (e.key === 'Backspace' && input.value === '' && !task.text) {
               // Empty task + backspace: delete and focus previous line's end
               e.preventDefault();
+              settled = true;
               const prevIndex = index - 1;
               const prevTask = prevIndex >= 0 ? state.tasks[column][prevIndex] : null;
               state.tasks[column].splice(index, 1);
@@ -3236,15 +3248,18 @@
               saveState();
               renderAll();
             } else if (e.key === 'Escape') {
+              settled = true;
               task.editing = false;
               if (!task.text) {
                 state.tasks[column].splice(index, 1);
+                state.selectedTaskIndex = Math.min(index, state.tasks[column].length - 1);
+                saveState();
               }
-              renderColumn(column);
+              renderAll();
             }
           };
           input.onblur = (e) => {
-            if (!isTabbing) {
+            if (!isTabbing && !settled) {
               finishEditingTask(task, input.value, column, index);
             }
           };
@@ -3262,12 +3277,23 @@
         } else {
           const textEl = document.createElement('div');
           textEl.className = 'task-text';
-          textEl.textContent = task.text;
+          // A trailing "2h" or "30m" is a time estimate: shown as a tag,
+          // kept in the text so the file stays plain.
+          const estimate = TodayCore.parseEstimate(task.text);
+          textEl.textContent = estimate ? estimate.text : task.text;
           content.appendChild(textEl);
 
           // Meta info
           const meta = document.createElement('div');
           meta.className = 'task-meta';
+
+          if (estimate) {
+            const estimateEl = document.createElement('span');
+            estimateEl.className = 'task-estimate';
+            estimateEl.textContent = TodayCore.formatMinutes(estimate.minutes);
+            estimateEl.title = 'Time estimate';
+            meta.appendChild(estimateEl);
+          }
 
           if (column === 'done' && task.completedAt) {
             const timeEl = document.createElement('span');
@@ -3434,7 +3460,7 @@
               // Add column badge
               const colBadge = document.createElement('span');
               colBadge.className = 'link-col';
-              const colLabels = { week: 'W', today: 'T', done: 'D' };
+              const colLabels = { week: 'W', today: 'T', done: 'D', someday: 'S' };
               colBadge.textContent = colLabels[linkedTask.column] || '';
               pill.appendChild(colBadge);
               // Add task text
@@ -3507,6 +3533,9 @@
     }
 
     function finishEditingTask(task, value, column, index) {
+      // Find the task itself: the index it was drawn at can be stale by now.
+      index = state.tasks[column].indexOf(task);
+      if (index === -1) return;
       const newText = value.trim();
       if (newText !== task.text) {
         saveForUndo('edit task');
@@ -3527,9 +3556,15 @@
       ['week', 'today', 'done', 'someday'].forEach(renderColumn);
       updateFocusMode();
       updateLinkModeIndicator();
-      // Update today's date
+      // Update today's date and the time planned in each lane
       const dateEl = document.getElementById('todayDate');
       if (dateEl) dateEl.textContent = formatTodayDate();
+      ['today', 'week'].forEach(column => {
+        const el = document.getElementById(`${column}Estimate`);
+        if (!el) return;
+        const minutes = TodayCore.sumEstimates(state.tasks[column]);
+        el.textContent = minutes ? `${TodayCore.formatMinutes(minutes)} planned` : '';
+      });
       // Scroll selected task into view
       requestAnimationFrame(() => {
         const selected = document.querySelector('.task.selected');
@@ -3563,7 +3598,8 @@
       const task = getSelectedTask();
       if (!task) return;
 
-      document.getElementById('focusTaskText').textContent = task.text;
+      const focusEstimate = TodayCore.parseEstimate(task.text);
+      document.getElementById('focusTaskText').textContent = focusEstimate ? focusEstimate.text : task.text;
 
       const notesEl = document.getElementById('focusTaskNotes');
       notesEl.textContent = task.notes || '';
@@ -3571,6 +3607,12 @@
 
       const tagsEl = document.getElementById('focusTags');
       tagsEl.innerHTML = '';
+      if (focusEstimate) {
+        const tag = document.createElement('span');
+        tag.className = 'focus-tag';
+        tag.textContent = TodayCore.formatMinutes(focusEstimate.minutes);
+        tagsEl.appendChild(tag);
+      }
       if (task.goalId) {
         const goal = getGoalById(task.goalId);
         if (goal) {
@@ -3588,7 +3630,7 @@
 
       if (state.activeTimerTaskId === task.id) {
         timerEl.textContent = formatTimer(state.timerSeconds);
-        const totalSeconds = 25 * 60;
+        const totalSeconds = FOCUS_SECONDS;
         const pct = ((totalSeconds - state.timerSeconds) / totalSeconds) * 100;
         progressEl.style.width = pct + '%';
         labelEl.textContent = 'of 25:00 remaining';
@@ -3799,6 +3841,9 @@
     function closeSearch() {
       const overlay = document.getElementById('searchOverlay');
       overlay.classList.remove('visible');
+      // Give the keyboard back to the board. Left in the hidden field, every
+      // single-key shortcut was swallowed as typing.
+      document.getElementById('searchInput').blur();
     }
 
     // Shortcuts modal
@@ -3855,15 +3900,16 @@
         renderSearchResults();
         return;
       }
-      const q = query.toLowerCase();
-      ['week', 'today', 'done', 'someday'].forEach(column => {
+      ['today', 'week', 'done', 'someday'].forEach(column => {
         state.tasks[column].forEach((task, index) => {
-          if (task.text.toLowerCase().includes(q) ||
-              (task.notes && task.notes.toLowerCase().includes(q))) {
-            searchResults.push({ column, index, task });
-          }
+          const inText = TodayCore.fuzzyScore(query, task.text);
+          const inNotes = task.notes ? TodayCore.fuzzyScore(query, task.notes) : null;
+          // A hit in the task itself outranks the same hit in its notes.
+          const score = Math.max(inText || 0, inNotes ? inNotes * 0.6 : 0);
+          if (score > 0) searchResults.push({ column, index, task, score });
         });
       });
+      searchResults.sort((a, b) => b.score - a.score);
       searchSelectedIndex = 0;
       renderSearchResults();
     }
@@ -3889,7 +3935,7 @@
 
         const colLabel = document.createElement('span');
         colLabel.className = 'search-result-column';
-        colLabel.textContent = result.column === 'week' ? 'Week' : result.column === 'today' ? 'Today' : 'Done';
+        colLabel.textContent = { week: 'Week', today: 'Today', done: 'Done', someday: 'Someday' }[result.column];
 
         const text = document.createElement('span');
         text.className = 'search-result-text';
@@ -3908,6 +3954,10 @@
 
     function selectSearchResult(result) {
       closeSearch();
+      if (result.column === 'someday') {
+        const sec = document.querySelector('.section[data-section="someday"]');
+        if (sec) sec.dataset.collapsed = 'false';
+      }
       state.focusedColumn = result.column;
       state.selectedTaskIndex = result.index;
       renderAll();
@@ -3918,6 +3968,8 @@
     });
 
     document.getElementById('searchInput').addEventListener('keydown', (e) => {
+      // Keys typed here belong to search, not to the board behind it.
+      e.stopPropagation();
       if (e.key === 'Escape') {
         closeSearch();
       } else if (e.key === 'ArrowDown') {
@@ -4082,15 +4134,50 @@
       document.getElementById('weeklyReviewModal').classList.remove('visible');
     }
 
-    function archiveAndCloseReview() {
-      saveForUndo('archive done tasks');
-      state.tasks.done = [];
-      localStorage.setItem('lastWeeklyReview', getWeekNumber(new Date()));
+    async function archiveAndCloseReview() {
+      const count = state.tasks.done.length;
+      closeWeeklyReview();
+      if (count === 0) return;
+      const filed = await fileInArchive(state.tasks.done, 'archive done tasks');
+      if (!filed) return;
+      try {
+        localStorage.setItem('lastWeeklyReview', getWeekNumber(new Date()));
+      } catch (e) {}
+      playSound('whoosh');
+      showToast(`${count} finished ${count === 1 ? 'task' : 'tasks'} filed in the archive`);
+    }
+
+    // Move finished tasks off the board and into today-archive.md, which sits
+    // beside today.md. A task only leaves the board once it is safely written,
+    // so a failed write loses nothing. Returns true when the tasks were filed.
+    async function fileInArchive(tasks, undoLabel) {
+      if (!tasks || tasks.length === 0) return false;
+      const entries = tasks.map(t => ({
+        id: t.id, text: t.text, notes: t.notes, goalId: t.goalId, completedAt: t.completedAt
+      }));
+      const goals = state.monthlyGoals.map(g => ({ id: g.id, text: g.text }));
+      try {
+        if (appBridge) {
+          const result = await appBridge.appendArchive({ tasks: entries, goals });
+          if (!result || result.error) throw new Error(result ? result.error : 'no reply');
+        } else {
+          const existing = localStorage.getItem('todayArchive') || '';
+          localStorage.setItem('todayArchive', TodayCore.appendToArchive(existing, entries, { goals }));
+        }
+      } catch (e) {
+        console.error('Archive failed:', e);
+        showToast('Could not write the archive. Nothing was removed.', 4000);
+        return false;
+      }
+      const filedIds = new Set(entries.map(t => t.id));
+      if (undoLabel) saveForUndo(undoLabel);
+      state.tasks.done = state.tasks.done.filter(t => !filedIds.has(t.id));
+      if (state.focusedColumn === 'done') {
+        state.selectedTaskIndex = Math.min(state.selectedTaskIndex, state.tasks.done.length - 1);
+      }
       saveState();
       renderAll();
-      closeWeeklyReview();
-      playSound('whoosh');
-      showToast('Done tasks archived');
+      return true;
     }
 
     // Keyboard navigation
@@ -4171,6 +4258,13 @@
         } else {
           enterFocusMode();
         }
+        return;
+      }
+
+      // Standup report
+      if (isMeta && isShift && (e.key === 'C' || e.key === 'c')) {
+        e.preventDefault();
+        copyStandupReport();
         return;
       }
 
@@ -4344,6 +4438,13 @@
         } else if (colIndex > 0 && state.selectedTaskIndex >= 0) {
           saveForUndo('demote task');
           moveTask(column, columns[colIndex - 1], state.selectedTaskIndex);
+        } else if (column === 'week' && state.selectedTaskIndex >= 0) {
+          // Left of This Week is "not this week": park it in Maybe Someday.
+          saveForUndo('park task');
+          const sec = document.querySelector('.section[data-section="someday"]');
+          if (sec) sec.dataset.collapsed = 'false';
+          moveTask('week', 'someday', state.selectedTaskIndex);
+          showToast('Parked in Maybe Someday');
         }
         return;
       }
@@ -4411,9 +4512,28 @@
       }
 
       // Quick add with 'a'
-      if (e.key === 'a') {
+      if (e.key === 'a' && !isMeta) {
         e.preventDefault();
         addTask(column);
+        return;
+      }
+
+      // Undo with 'u'
+      if (e.key === 'u' && !isMeta) {
+        e.preventDefault();
+        undo();
+        return;
+      }
+
+      // Focus mode with 'f' (same as Cmd+.)
+      if (e.key === 'f' && !isMeta) {
+        e.preventDefault();
+        if (state.focusMode) {
+          exitFocusMode();
+          showToast('Focus mode off');
+        } else {
+          enterFocusMode();
+        }
         return;
       }
 
@@ -4455,50 +4575,50 @@
         return;
       }
 
-      // S to snooze task (Today column only)
-      if (e.key === 's' && column === 'today' && state.selectedTaskIndex >= 0) {
+      // S or Z to snooze task (Today column only)
+      if ((e.key === 's' || e.key === 'z') && !isMeta && column === 'today' && state.selectedTaskIndex >= 0) {
         e.preventDefault();
         snoozeTask(column, state.selectedTaskIndex);
         return;
       }
 
-      // Cmd+Shift+C for standup report
-      if (isMeta && isShift && e.key === 'C') {
-        e.preventDefault();
-        copyStandupReport();
-        return;
-      }
     });
 
-    // Auto-archive old done tasks (older than 7 days)
-    function archiveOldTasks() {
-      const oneWeekAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
-      const before = state.tasks.done.length;
-      state.tasks.done = state.tasks.done.filter(t =>
-        !t.completedAt || t.completedAt > oneWeekAgo
-      );
-      if (state.tasks.done.length < before) {
-        saveState();
-      }
+    // Done keeps a week of finished work in view. Anything older is filed in
+    // the archive, not thrown away.
+    async function archiveOldTasks() {
+      const { archive } = TodayCore.splitArchivable(state.tasks.done, Date.now());
+      if (archive.length === 0) return;
+      await fileInArchive(archive, null);
     }
 
-    // Timer functions
+    // Timer functions. The timer is measured against the clock: a window
+    // that is hidden while you work has its ticks slowed by the system, and
+    // counting ticks would let 25 minutes stretch well past 25 minutes.
     function startTimer(taskId) {
       if (state.activeTimerTaskId) {
         stopTimer();
       }
       state.activeTimerTaskId = taskId;
-      state.timerSeconds = 25 * 60; // 25 minutes
+      state.timerEndsAt = Date.now() + FOCUS_SECONDS * 1000;
+      state.timerSeconds = FOCUS_SECONDS;
       updateTimerDisplay();
-      timerInterval = setInterval(() => {
-        state.timerSeconds--;
-        updateTimerDisplay();
-        if (state.timerSeconds <= 0) {
-          timerComplete();
-        }
-      }, 1000);
+      timerInterval = setInterval(tickTimer, 1000);
       renderAll();
     }
+
+    function tickTimer() {
+      if (!state.activeTimerTaskId || !state.timerEndsAt) return;
+      state.timerSeconds = Math.max(0, Math.ceil((state.timerEndsAt - Date.now()) / 1000));
+      updateTimerDisplay();
+      if (state.timerSeconds <= 0) {
+        timerComplete();
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) tickTimer();
+    });
 
     function stopTimer() {
       if (timerInterval) {
@@ -4506,6 +4626,7 @@
         timerInterval = null;
       }
       state.activeTimerTaskId = null;
+      state.timerEndsAt = null;
       state.timerSeconds = 0;
       updateWindowTitle('Today');
       renderAll();
@@ -4520,7 +4641,7 @@
       const focusTimer = document.getElementById('focusTimer');
       if (focusTimer && state.focusMode) {
         focusTimer.textContent = timeStr;
-        const totalSeconds = 25 * 60;
+        const totalSeconds = FOCUS_SECONDS;
         const pct = ((totalSeconds - state.timerSeconds) / totalSeconds) * 100;
         const progressFill = document.getElementById('focusProgressFill');
         if (progressFill) progressFill.style.width = pct + '%';
@@ -4553,9 +4674,20 @@
     }
 
     function timerComplete() {
+      const found = findTaskById(state.activeTimerTaskId);
       stopTimer();
       playSound('timer');
-      showToast('Timer complete! Take a break.');
+      showToast('Timer complete! Take a break.', 5000);
+      // Say so outside the window too: the point of the timer is that you
+      // are working somewhere else when it ends.
+      try {
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          new Notification('Focus session done', {
+            body: found ? TodayCore.sanitizeLine(found.task.text) : 'Take a break.',
+            silent: true
+          });
+        }
+      } catch (e) {}
     }
 
     function formatTimer(seconds) {
@@ -4626,7 +4758,7 @@
       appBridge.onInitialLoad((data) => {
         if (data.needsSetup) {
           document.getElementById('setupOverlay').style.display = 'flex';
-          initSetupFlow(appBridge);
+          initSetupFlow(appBridge, data.defaultFolder);
           return;
         }
         tasksFilePath = data.filePath;
@@ -4725,6 +4857,15 @@
     loadState();
     renderAll();
 
+    if (isWebDemo) {
+      archiveOldTasks();
+      const note = document.getElementById('shortcutNote');
+      if (note) note.textContent = 'In the browser the ⌘ shortcuts that belong to the browser (⌘N, ⌘T, ⌘R, ⌘M) and capture from any app need the Mac app.';
+      setTimeout(() => {
+        showToast('<kbd>J</kbd><kbd>K</kbd> move · <kbd>L</kbd> send right · <kbd>A</kbd> add · <kbd>F</kbd> focus · <kbd>?</kbd> all shortcuts', 7000);
+      }, 900);
+    }
+
     // Check snoozed tasks periodically
     setInterval(checkSnoozedTasks, 60000);
 
@@ -4738,8 +4879,7 @@
     let setupFolderPath = null;
     let setupExistingFile = false;
 
-    function initSetupFlow(ipc) {
-      const defaultFolder = ipc.getDefaultTasksFolder();
+    function initSetupFlow(ipc, defaultFolder) {
       setupFolderPath = defaultFolder;
 
       const stageA = document.getElementById('setupStageA');

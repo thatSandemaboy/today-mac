@@ -1,0 +1,31 @@
+name: Release
+
+# Push a tag such as v2.1.0 to build the installers and attach them to a
+# draft release. Nothing is published until the draft is reviewed.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run smoke
+      - name: Build installers for Apple silicon and Intel
+        run: npx electron-builder --mac --arm64 --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Attach to a draft release
+        run: gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.zip --draft --generate-notes --title "Today $GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -757,3 +757,160 @@ main {
     box-shadow: 0 22px 40px rgba(223, 125, 87, 0.14);
   }
 }
+
+/* ---------- Live demo in the hero ----------
+   The hero shows the app itself in a frame, under the headline. */
+
+.hero {
+  min-height: 0;
+  grid-template-columns: 1fr;
+  gap: 40px;
+  padding: 40px 0 72px;
+}
+
+.hero-copy {
+  max-width: 820px;
+}
+
+.hero h1 {
+  max-width: 16ch;
+  font-size: clamp(2.9rem, 5.4vw, 4.9rem);
+}
+
+.hero-body {
+  max-width: 52ch;
+}
+
+.hero-visual {
+  display: block;
+}
+
+.device-frame {
+  width: 100%;
+  padding: 12px;
+  border-radius: 26px;
+}
+
+.device-toolbar {
+  padding: 4px 10px 12px;
+}
+
+.device-open {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: #a44a2b;
+}
+
+.device-open:hover {
+  text-decoration: underline;
+}
+
+.live-app {
+  display: block;
+  width: 100%;
+  height: min(680px, 78vh);
+  border: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(35, 24, 19, 0.08);
+}
+
+.live-app-still {
+  display: none;
+}
+
+.live-app-still img,
+.feature-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(35, 24, 19, 0.08);
+}
+
+.demo-hint {
+  margin: 16px 6px 0;
+  font-size: 14px;
+  line-height: 1.9;
+  color: rgba(35, 24, 19, 0.66);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(35, 24, 19, 0.18);
+  background: rgba(255, 255, 255, 0.6);
+  font: 600 12px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+  text-align: center;
+  color: #231813;
+}
+
+code {
+  font: 0.92em ui-monospace, "SF Mono", Menlo, monospace;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(35, 24, 19, 0.07);
+}
+
+.feature-shot {
+  display: block;
+}
+
+.feature-shot picture {
+  display: block;
+  margin-top: 14px;
+}
+
+.final-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* A keyboard-first app in a small frame is no demo. On narrow or touch
+   screens show a real screenshot that opens the app full size. */
+@media (max-width: 860px), (hover: none) and (pointer: coarse) {
+  .live-app,
+  .demo-hint,
+  .device-open {
+    display: none;
+  }
+
+  .live-app-still {
+    display: block;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .live-app {
+    background: #0e0e10;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  .live-app-still img,
+  .feature-shot img {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  .demo-hint {
+    color: rgba(252, 245, 237, 0.66);
+  }
+
+  .device-open {
+    color: #e39070;
+  }
+
+  kbd {
+    color: rgba(252, 245, 237, 0.92);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  code {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}

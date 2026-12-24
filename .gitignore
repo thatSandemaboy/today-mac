@@ -25,3 +25,6 @@ npm-debug.log*
 .env.local
 .vercel
 .env*.local
+
+# Built by scripts/build-site.js
+docs/app/
